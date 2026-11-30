@@ -393,3 +393,4 @@ pyarrow.lib.ArrowTypeError: ("Expected bytes, got a 'int' object", 'Conversion f
 2026-11-28 20:15:22,799 INFO schedules 2026: 950 games
 2026-11-29 04:05:21,980 INFO schedules 2026: 950 games
 2026-11-29 06:30:32,836 INFO schedules 2026: 950 games
+2026-11-30 04:05:22,858 INFO schedules 2026: 950 games
