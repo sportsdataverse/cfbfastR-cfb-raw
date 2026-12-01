@@ -128,7 +128,10 @@ from typing import Callable, Iterable
 #          EP / WP spread + naive / FG / xpass / 2-pt / CP (both) refit on the 2004-2026 rev-17 corpus, the WP
 #          overtime correction refit, and the 2H-kickoff booster shim retired (the WP boosters now read the corrected
 #          flag). EPA / WP / CPOE in every final change. Every rev-17 (and older) final must rebuild.
-SCHEMA_REV = 18
+#   rev 19: full local rebuild pass 2 restart (2026-12-01), sdv-py main 064a3c5d75: #1449 toggles the fourth-down
+#          2H-kickoff flag once on a possession flip (two sequential np.where calls zeroed it, biasing first-half
+#          go_boost / fourth_down_recommendation on the retrained WP). Every rev-18 final must rebuild.
+SCHEMA_REV = 19
 try:
     _SDV_VERSION = _pkg_version("sportsdataverse")
 except Exception:  # noqa: BLE001
