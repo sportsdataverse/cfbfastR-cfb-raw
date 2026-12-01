@@ -17,6 +17,12 @@ from cfb_raw_scrape._cfb_raw_utils import get_logger, most_recent_cfb_season
 
 SCHED_DIR = Path("cfb/schedules")
 MASTER = "cfb/cfb_schedule_master.parquet"
+#: One game in scoreboard shape -- the same event dict the season scoreboard lists,
+#: so sdv-py's own parser turns it into a schedule row. Group-agnostic: it answers
+#: for an FCS game that the FBS-group (80) weekly scoreboard no longer lists.
+EVENT_URL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard/{game_id}"
+#: ESPN's bracket-slot team ids (home -1, away -2, name "TBD") before a slot fills.
+PLACEHOLDER_TEAM_IDS = ("-1", "-2")
 
 
 def fetch_season(season: int) -> pd.DataFrame:
@@ -83,6 +89,56 @@ def merge_master(new: pd.DataFrame, master_path: str = MASTER) -> None:
     combined.to_parquet(p, index=False)
 
 
+def fetch_event(game_id: int) -> dict:
+    from sportsdataverse.dl_utils import download
+
+    resp = download(url=EVENT_URL.format(game_id=game_id))
+    return resp.json() if resp is not None else {}
+
+
+def refresh_placeholders(
+    fresh: pd.DataFrame, season: int, master_path: str = MASTER
+) -> pd.DataFrame:
+    """Refetch, one game at a time, this season's master rows that still hold a
+    bracket placeholder (team id -1/-2 or null) and that ``fresh`` did not list.
+
+    Playoff slots (the FCS Championship rounds) enter the master as TBD-vs-TBD from
+    the FBS-group weekly scoreboard ``fetch_season`` reads. Once ESPN fills a slot
+    with FCS teams the game leaves that scoreboard, so ``merge_master`` (keep=last)
+    never overwrites the TBD row and the played game stays 0-0 forever. Only those
+    rows are refetched: adding whole FCS weeks would put them in front of the pbp
+    reprocess, which enumerates its games from the master.
+
+    Returns the refetched rows conformed to the master dtypes (zero rows if none).
+    """
+    p = Path(master_path)
+    if not p.exists():
+        return fresh.iloc[0:0]
+    m = pd.read_parquet(p, columns=["game_id", "season", "home_id", "away_id"])
+    m = m[m["season"] == season]
+    placeholder = (
+        m["home_id"].isin(PLACEHOLDER_TEAM_IDS)
+        | m["away_id"].isin(PLACEHOLDER_TEAM_IDS)
+        | m["home_id"].isna()
+        | m["away_id"].isna()
+    )
+    seen = fresh["game_id"] if "game_id" in fresh.columns else []
+    stale = m.loc[placeholder & ~m["game_id"].isin(seen), "game_id"].tolist()
+    # private to sdv-py, but it is the exact parser espn_cfb_schedule runs, so the
+    # refetched row has the season file's columns; imported here so a rename only
+    # breaks this refresh, not the season scrape
+    from sportsdataverse._espn_schedule import _schedule_frame
+    from sportsdataverse.cfb.cfb_schedule import scoreboard_event_parsing
+
+    events = [e for e in (fetch_event(g) for g in stale) if e.get("competitions")]
+    if not events:
+        return fresh.iloc[0:0]
+    df = _schedule_frame(
+        events, scoreboard_event_parsing, "cfb", week=True, return_as_pandas=True
+    )
+    return conform_to_master(df, master_path)
+
+
 def write_season(df: pd.DataFrame, season: int) -> None:
     (SCHED_DIR / "parquet").mkdir(parents=True, exist_ok=True)
     (SCHED_DIR / "csv").mkdir(parents=True, exist_ok=True)
@@ -104,6 +160,15 @@ def main() -> None:
             write_season(df, season)
             merge_master(df)
             logger.info("schedules %s: %d games", season, len(df))
+            # after the season merge, so a refetch failure cannot cost it
+            refreshed = refresh_placeholders(df, season)
+            if len(refreshed):
+                merge_master(refreshed)
+                logger.info(
+                    "schedules %s: refreshed %d placeholder games",
+                    season,
+                    len(refreshed),
+                )
         except Exception:
             logger.exception("schedules failed for %s", season)
 
