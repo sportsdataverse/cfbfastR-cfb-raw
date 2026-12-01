@@ -118,7 +118,13 @@ from typing import Callable, Iterable
 #          who made it (new lateral_play / lateral_player_name / lateral_player_id), #1258 a pass or sack
 #          ESPN typed "Rush" takes the type its text names (36 rows), plus #1250 (Yahoo shangrila) and
 #          #1251 (participant columns stay String). Every rev-15 (and older) final must rebuild.
-SCHEMA_REV = 16
+#   rev 17: full local rebuild (2026-11-30), sdv-py main 9d7bfe0093: 48 CFB/football PRs since 12555e03 -- ESPN
+#          participant slots (#1410), jersey/position for every actor slot (#1414), text-named tacklers (#1420),
+#          holder/long snapper (#1426), play-text features (#1408), the QB hurrier (#1393), play_id (#1390),
+#          season_type (#1391/#1397), cfbfastR parity follow-ups incl. scoring-play types (#1429), fumble roles
+#          from ESPN participants where the text agrees (#1443), no CFP seed for non-FBS (#1445).
+#          Every rev-16 (and older) final must rebuild.
+SCHEMA_REV = 17
 try:
     _SDV_VERSION = _pkg_version("sportsdataverse")
 except Exception:  # noqa: BLE001
