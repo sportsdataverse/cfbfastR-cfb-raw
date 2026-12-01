@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import argparse
+import logging
 from pathlib import Path
 
 import pandas as pd
@@ -89,11 +90,24 @@ def merge_master(new: pd.DataFrame, master_path: str = MASTER) -> None:
     combined.to_parquet(p, index=False)
 
 
-def fetch_event(game_id: int) -> dict:
+def fetch_event(game_id: int, season: int) -> dict:
+    """One game's scoreboard event, or ``{}`` when ESPN has none.
+
+    ``download`` raises on a 404 (a bracket slot ESPN dropped stays a placeholder
+    and is retried every run), so the error is caught here: one dead game must not
+    cost every other game's refresh.
+    """
     from sportsdataverse.dl_utils import download
 
-    resp = download(url=EVENT_URL.format(game_id=game_id))
-    return resp.json() if resp is not None else {}
+    try:
+        resp = download(url=EVENT_URL.format(game_id=game_id))
+        return resp.json() if resp is not None else {}
+    except Exception as exc:
+        # the logger main() configures for this season (file + stream)
+        logging.getLogger(f"cfb_schedules_{season}").warning(
+            "refetch of game %s failed: %r", game_id, exc
+        )
+        return {}
 
 
 def refresh_placeholders(
@@ -130,7 +144,10 @@ def refresh_placeholders(
     from sportsdataverse._espn_schedule import _schedule_frame
     from sportsdataverse.cfb.cfb_schedule import scoreboard_event_parsing
 
-    events = [e for e in (fetch_event(g) for g in stale) if e.get("competitions")]
+    # an event sdv-py cannot parse is skipped per game (with a warning) by _schedule_frame
+    events = [
+        e for e in (fetch_event(g, season) for g in stale) if e.get("competitions")
+    ]
     if not events:
         return fresh.iloc[0:0]
     df = _schedule_frame(

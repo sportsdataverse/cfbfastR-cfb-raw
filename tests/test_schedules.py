@@ -44,11 +44,22 @@ def test_refresh_placeholders_fills_played_fcs_first_round(tmp_path, monkeypatch
     events = json.loads((FIXTURES / "cfb_scoreboard_events_fcs_r1_2026.json").read_text())
     fetched = []
 
-    def fake_fetch(game_id):
-        fetched.append(game_id)
-        return copy.deepcopy(events[str(game_id)])  # the parser mutates the event
+    class Resp:
+        def __init__(self, payload):
+            self.payload = payload
 
-    monkeypatch.setattr(s, "fetch_event", fake_fetch)
+        def json(self):
+            return copy.deepcopy(self.payload)  # the parser mutates the event
+
+    def fake_download(url, **kwargs):
+        game_id = int(url.rsplit("/", 1)[1])
+        fetched.append(game_id)
+        if game_id == 401934101:  # download() raises on a 404; it must cost only this game
+            raise RuntimeError("404 Not Found")
+        return Resp(events[str(game_id)])
+
+    # patch the network at sdv-py's download, so fetch_event's own error handling runs
+    monkeypatch.setattr("sportsdataverse.dl_utils.download", fake_download)
     # 401934102 is still listed by the season scrape, so it must not be refetched
     fresh = pd.DataFrame({"game_id": pd.array([401934102], "int32")})
     refreshed = s.refresh_placeholders(fresh, 2026, str(master))
@@ -57,19 +68,27 @@ def test_refresh_placeholders_fills_played_fcs_first_round(tmp_path, monkeypatch
     s.merge_master(refreshed, str(master))
     out = pd.read_parquet(master).set_index("game_id")
     assert len(out) == 8 and out.index.dtype == "int32"
-    done = out.drop(index=401934102)
+    done = out.drop(index=[401934101, 401934102])
+    assert len(done) == 6
     assert not done[["home_id", "away_id"]].isin(s.PLACEHOLDER_TEAM_IDS).any().any()
     assert done["status_type_completed"].all()
     harv = out.loc[401934095]
     assert (harv["home_id"], harv["home_location"], harv["home_score"]) == ("2405", "Monmouth", "34")
     assert (harv["away_id"], harv["away_location"], harv["away_score"]) == ("108", "Harvard", "41")
+    assert out.loc[401934101, "home_id"] == "-1"  # its refetch failed: left for the next run
     assert out.loc[401934102, "home_id"] == "-1"  # untouched: the season scrape owns it
 
 
-def test_refresh_placeholders_skips_filled_rows(tmp_path, monkeypatch):
+def test_refresh_placeholders_skips_filled_and_other_season_rows(tmp_path, monkeypatch):
+    # game 1 has real teams; game 2 is a placeholder from another season
     master = tmp_path / "cfb_schedule_master.parquet"
     pd.DataFrame(
-        {"game_id": pd.array([1], "int32"), "season": pd.array([2026], "int32"), "home_id": ["5"], "away_id": ["6"]}
+        {
+            "game_id": pd.array([1, 2], "int32"),
+            "season": pd.array([2026, 2025], "int32"),
+            "home_id": ["5", "-1"],
+            "away_id": ["6", None],
+        }
     ).to_parquet(master)
-    monkeypatch.setattr(s, "fetch_event", lambda g: pytest.fail("a filled row was refetched"))
+    monkeypatch.setattr(s, "fetch_event", lambda g, season: pytest.fail(f"game {g} was refetched"))
     assert len(s.refresh_placeholders(pd.DataFrame(), 2026, str(master))) == 0
