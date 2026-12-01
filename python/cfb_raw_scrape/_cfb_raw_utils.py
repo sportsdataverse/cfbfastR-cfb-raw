@@ -124,7 +124,11 @@ from typing import Callable, Iterable
 #          season_type (#1391/#1397), cfbfastR parity follow-ups incl. scoring-play types (#1429), fumble roles
 #          from ESPN participants where the text agrees (#1443), no CFP seed for non-FBS (#1445).
 #          Every rev-16 (and older) final must rebuild.
-SCHEMA_REV = 17
+#   rev 18: full local rebuild pass 2 (2026-12-01), sdv-py main 1f618145b7: the retrained CFB models (#1448) --
+#          EP / WP spread + naive / FG / xpass / 2-pt / CP (both) refit on the 2004-2026 rev-17 corpus, the WP
+#          overtime correction refit, and the 2H-kickoff booster shim retired (the WP boosters now read the corrected
+#          flag). EPA / WP / CPOE in every final change. Every rev-17 (and older) final must rebuild.
+SCHEMA_REV = 18
 try:
     _SDV_VERSION = _pkg_version("sportsdataverse")
 except Exception:  # noqa: BLE001
