@@ -56,7 +56,12 @@ def test_refresh_placeholders_fills_played_fcs_first_round(tmp_path, monkeypatch
         fetched.append(game_id)
         if game_id == 401934101:  # download() raises on a 404; it must cost only this game
             raise RuntimeError("404 Not Found")
-        return Resp(events[str(game_id)])
+        payload = copy.deepcopy(events[str(game_id)])
+        if game_id == 401934100:  # no attendance: the int64 cast fails, for this game only
+            del payload["competitions"][0]["attendance"]
+        if game_id == 401934099:  # ESPN answers with another game: never merged under a new id
+            payload["id"] = payload["competitions"][0]["id"] = "401999999"
+        return Resp(payload)
 
     # patch the network at sdv-py's download, so fetch_event's own error handling runs
     monkeypatch.setattr("sportsdataverse.dl_utils.download", fake_download)
@@ -68,14 +73,16 @@ def test_refresh_placeholders_fills_played_fcs_first_round(tmp_path, monkeypatch
     s.merge_master(refreshed, str(master))
     out = pd.read_parquet(master).set_index("game_id")
     assert len(out) == 8 and out.index.dtype == "int32"
-    done = out.drop(index=[401934101, 401934102])
-    assert len(done) == 6
+    done = out.drop(index=[401934099, 401934100, 401934101, 401934102])
+    assert len(done) == 4
     assert not done[["home_id", "away_id"]].isin(s.PLACEHOLDER_TEAM_IDS).any().any()
     assert done["status_type_completed"].all()
     harv = out.loc[401934095]
     assert (harv["home_id"], harv["home_location"], harv["home_score"]) == ("2405", "Monmouth", "34")
     assert (harv["away_id"], harv["away_location"], harv["away_score"]) == ("108", "Harvard", "41")
     assert out.loc[401934101, "home_id"] == "-1"  # its refetch failed: left for the next run
+    assert out.loc[401934100, "home_id"] == "-1"  # its cast failed: left for the next run
+    assert out.loc[401934099, "home_id"] == "-1"  # the mismatched event was dropped
     assert out.loc[401934102, "home_id"] == "-1"  # untouched: the season scrape owns it
 
 

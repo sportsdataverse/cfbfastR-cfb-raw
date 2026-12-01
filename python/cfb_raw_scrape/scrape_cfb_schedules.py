@@ -90,29 +90,30 @@ def merge_master(new: pd.DataFrame, master_path: str = MASTER) -> None:
     combined.to_parquet(p, index=False)
 
 
+def _log(season: int) -> logging.Logger:
+    # the logger main() configures for this season (file + stream)
+    return logging.getLogger(f"cfb_schedules_{season}")
+
+
 def fetch_event(game_id: int, season: int) -> dict:
     """One game's scoreboard event, or ``{}`` when ESPN has none.
 
     ``download`` raises on a 404 (a bracket slot ESPN dropped stays a placeholder
     and is retried every run), so the error is caught here: one dead game must not
-    cost every other game's refresh.
+    cost every other game's refresh. Retries are capped well below ``download``'s
+    defaults (15 x 30s): the refresh is best-effort and runs again next time, so an
+    ESPN outage must not stall the scrape job for hours.
     """
     from sportsdataverse.dl_utils import download
 
     try:
-        resp = download(url=EVENT_URL.format(game_id=game_id))
-        return resp.json() if resp is not None else {}
+        return download(url=EVENT_URL.format(game_id=game_id), num_retries=2, timeout=15).json()
     except Exception as exc:
-        # the logger main() configures for this season (file + stream)
-        logging.getLogger(f"cfb_schedules_{season}").warning(
-            "refetch of game %s failed: %r", game_id, exc
-        )
+        _log(season).warning("refetch of game %s failed: %r", game_id, exc)
         return {}
 
 
-def refresh_placeholders(
-    fresh: pd.DataFrame, season: int, master_path: str = MASTER
-) -> pd.DataFrame:
+def refresh_placeholders(fresh: pd.DataFrame, season: int, master_path: str = MASTER) -> pd.DataFrame:
     """Refetch, one game at a time, this season's master rows that still hold a
     bracket placeholder (team id -1/-2 or null) and that ``fresh`` did not list.
 
@@ -140,20 +141,22 @@ def refresh_placeholders(
     stale = m.loc[placeholder & ~m["game_id"].isin(seen), "game_id"].tolist()
     # private to sdv-py, but it is the exact parser espn_cfb_schedule runs, so the
     # refetched row has the season file's columns; imported here so a rename only
-    # breaks this refresh, not the season scrape
+    # breaks this refresh (logged by main()), not the season scrape
     from sportsdataverse._espn_schedule import _schedule_frame
     from sportsdataverse.cfb.cfb_schedule import scoreboard_event_parsing
 
-    # an event sdv-py cannot parse is skipped per game (with a warning) by _schedule_frame
-    events = [
-        e for e in (fetch_event(g, season) for g in stale) if e.get("competitions")
-    ]
-    if not events:
-        return fresh.iloc[0:0]
-    df = _schedule_frame(
-        events, scoreboard_event_parsing, "cfb", week=True, return_as_pandas=True
-    )
-    return conform_to_master(df, master_path)
+    rows = []
+    for game_id in stale:
+        event = fetch_event(game_id, season)
+        if str(event.get("id")) != str(game_id):  # {} after a failed fetch, or a renumbered game
+            continue
+        try:  # parse + cast per game: a missing int field (attendance) must cost only that game
+            df = _schedule_frame([event], scoreboard_event_parsing, "cfb", week=True, return_as_pandas=True)
+            rows.append(conform_to_master(df, master_path))
+        except Exception as exc:
+            _log(season).warning("refresh of game %s failed: %r", game_id, exc)
+    # ponytail: conform_to_master re-reads the master per game; fine for ~20 bracket slots
+    return pd.concat(rows, ignore_index=True) if rows else fresh.iloc[0:0]
 
 
 def write_season(df: pd.DataFrame, season: int) -> None:
