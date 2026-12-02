@@ -131,7 +131,9 @@ from typing import Callable, Iterable
 #   rev 19: full local rebuild pass 2 restart (2026-12-01), sdv-py main 064a3c5d75: #1449 toggles the fourth-down
 #          2H-kickoff flag once on a possession flip (two sequential np.where calls zeroed it, biasing first-half
 #          go_boost / fourth_down_recommendation on the retrained WP). Every rev-18 final must rebuild.
-SCHEMA_REV = 19
+#   rev 20: xQBR refit (2026-12-02), sdv-py main a15a77d507: #1460 swaps the bundled qbr_model.ubj for a gated refit
+#          on the post-retrain EPA, so every final's advBoxScore exp_qbr changes. Every rev-19 final must rebuild.
+SCHEMA_REV = 20
 try:
     _SDV_VERSION = _pkg_version("sportsdataverse")
 except Exception:  # noqa: BLE001
