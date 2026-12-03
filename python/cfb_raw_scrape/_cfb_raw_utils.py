@@ -133,7 +133,9 @@ from typing import Callable, Iterable
 #          go_boost / fourth_down_recommendation on the retrained WP). Every rev-18 final must rebuild.
 #   rev 20: xQBR refit (2026-12-02), sdv-py main 42e106e88a: #1460 + #1461 swap the bundled qbr_model.ubj for a gated refit
 #          on the post-retrain EPA, so every final's advBoxScore exp_qbr changes. Every rev-19 final must rebuild.
-SCHEMA_REV = 20
+#   rev 21: fourth-down refit (2026-12-02), sdv-py main 28449c7ab3: #1463 ships the R3 fd_model refit, so every
+#          final's go_boost / fourth_down_recommendation / go_wp / fg_wp / punt_wp change. Every rev-20 final must rebuild.
+SCHEMA_REV = 21
 try:
     _SDV_VERSION = _pkg_version("sportsdataverse")
 except Exception:  # noqa: BLE001
