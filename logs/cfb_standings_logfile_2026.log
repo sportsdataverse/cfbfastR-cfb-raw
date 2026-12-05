@@ -262,3 +262,5 @@
 2026-11-29 06:40:51,604 INFO standings 2026 fcs: 15 conferences, 128 entries
 2026-11-30 04:15:21,363 INFO standings 2026 fbs: 12 conferences, 138 entries
 2026-11-30 04:15:21,758 INFO standings 2026 fcs: 15 conferences, 128 entries
+2026-12-05 04:20:57,893 ERROR standings 2026 fbs: site.api.espn.com/apis/v2/sports/football/college-football/standings answered HTTP 403: <HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access "http&#58;&#47;&#47;site&#46;api&#46;espn&#46;com&#47;apis&#47;v2&#47;sports&#47;foot
+2026-12-05 04:21:03,194 ERROR standings 2026 fcs: site.api.espn.com/apis/v2/sports/football/college-football/standings answered HTTP 403: <HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access "http&#58;&#47;&#47;site&#46;api&#46;espn&#46;com&#47;apis&#47;v2&#47;sports&#47;foot
