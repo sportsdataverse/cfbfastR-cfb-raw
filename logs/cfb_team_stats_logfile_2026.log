@@ -1934,3 +1934,24 @@
 2026-12-06 04:20:46,517 ERROR Expecting value: line 1 column 1 (char 0)
 2026-12-06 04:20:59,498 INFO team_stats 2026: 24 (type/team) publish no stats -- expected, not a failure: ['2/3144', '2/3145', '2/3146', '2/3194', '2/3193', '2/3147', '2/3198', '2/112350', '2/3197', '2/112351']
 2026-12-06 04:20:59,498 ERROR team_stats 2026: 103 failed: ['2/8', '2/6', '2/9', '2/2', '2/12', '2/5', '2/13', '2/23', '2/16', '2/21']
+2026-12-06 06:47:17,612 INFO team_stats 2026: 278 teams x 2 types, 556 to fetch (0 banked and final)
+2026-12-06 06:47:31,864 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:31,980 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:32,904 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:33,265 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:33,360 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:33,481 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:36,569 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:37,924 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:38,438 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:38,457 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:39,725 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:39,790 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:42,332 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:43,195 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:44,024 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:44,129 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:44,566 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:44,778 ERROR Expecting value: line 1 column 1 (char 0)
+2026-12-06 06:47:49,859 INFO team_stats 2026: 24 (type/team) publish no stats -- expected, not a failure: ['2/3145', '2/3144', '2/3147', '2/3193', '2/3146', '2/3194', '2/3197', '2/3198', '2/125290', '2/112350']
+2026-12-06 06:47:49,859 ERROR team_stats 2026: 18 failed: ['3/2390', '3/2400', '3/2385', '3/2377', '3/2393', '3/2382', '3/2405', '3/2415', '3/2413', '3/2426']

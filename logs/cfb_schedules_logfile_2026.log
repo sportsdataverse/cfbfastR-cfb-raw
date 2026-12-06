@@ -478,3 +478,24 @@ Traceback (most recent call last):
   File "/mnt/sdv_repos/cfbfastR-cfb-raw/.venv/lib/python3.11/site-packages/sportsdataverse/_codegen_runtime.py", line 358, in _check_status
     raise AssetFetchError(f"{where} answered HTTP {status}: {_excerpt(text)}")
 sportsdataverse.errors.AssetFetchError: site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard answered HTTP 403: <HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access "http&#58;&#47;&#47;site&#46;api&#46;espn&#46;com&#47;apis&#47;site&#47;v2&#47;sports
+2026-12-06 06:30:32,940 ERROR schedules failed for 2026
+Traceback (most recent call last):
+  File "/mnt/sdv_repos/cfbfastR-cfb-raw/python/cfb_raw_scrape/scrape_cfb_schedules.py", line 179, in main
+    df = conform_to_master(fetch_season(season))
+                           ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/sdv_repos/cfbfastR-cfb-raw/python/cfb_raw_scrape/scrape_cfb_schedules.py", line 50, in fetch_season
+    df = sdv.cfb.espn_cfb_schedule(
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/sdv_repos/cfbfastR-cfb-raw/.venv/lib/python3.11/site-packages/sportsdataverse/cfb/cfb_schedule.py", line 81, in espn_cfb_schedule
+    events_txt = _download_json(download, url, params=params, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/sdv_repos/cfbfastR-cfb-raw/.venv/lib/python3.11/site-packages/sportsdataverse/_codegen_runtime.py", line 612, in _download_json
+    return _json_body(resp, url)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/sdv_repos/cfbfastR-cfb-raw/.venv/lib/python3.11/site-packages/sportsdataverse/_codegen_runtime.py", line 547, in _json_body
+    _check_response(resp, url)
+  File "/mnt/sdv_repos/cfbfastR-cfb-raw/.venv/lib/python3.11/site-packages/sportsdataverse/_codegen_runtime.py", line 525, in _check_response
+    _check_status(url, status, getattr(resp, "text", "") or "")
+  File "/mnt/sdv_repos/cfbfastR-cfb-raw/.venv/lib/python3.11/site-packages/sportsdataverse/_codegen_runtime.py", line 358, in _check_status
+    raise AssetFetchError(f"{where} answered HTTP {status}: {_excerpt(text)}")
+sportsdataverse.errors.AssetFetchError: site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard answered HTTP 403: <HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access "http&#58;&#47;&#47;site&#46;api&#46;espn&#46;com&#47;apis&#47;site&#47;v2&#47;sports
