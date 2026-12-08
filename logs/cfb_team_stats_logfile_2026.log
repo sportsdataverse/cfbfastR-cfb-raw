@@ -2207,3 +2207,5 @@
 2026-12-07 04:20:15,751 ERROR Expecting value: line 1 column 1 (char 0)
 2026-12-07 04:20:27,204 INFO team_stats 2026: 24 (type/team) publish no stats -- expected, not a failure: ['2/3144', '2/3145', '2/3146', '2/3147', '2/3193', '2/3194', '2/3197', '2/3198', '2/112350', '2/112351']
 2026-12-07 04:20:27,204 ERROR team_stats 2026: 249 failed: ['2/12', '2/6', '2/2', '2/5', '2/8', '2/9', '2/21', '2/16', '2/25', '2/13']
+2026-12-08 04:20:14,933 INFO team_stats 2026: 278 teams x 2 types, 556 to fetch (0 banked and final)
+2026-12-08 04:20:34,033 INFO team_stats 2026: 24 (type/team) publish no stats -- expected, not a failure: ['2/3144', '2/3145', '2/3147', '2/3146', '2/3193', '2/3194', '2/3197', '2/112350', '2/3198', '2/125291']
