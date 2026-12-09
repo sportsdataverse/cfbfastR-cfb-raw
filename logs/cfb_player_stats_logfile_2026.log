@@ -39373,3 +39373,5 @@
 2026-12-08 04:20:10,519 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5480865/stats answered HTTP 403: <html> <head><title>403 Forbidden</title></head> <body> <center><h1>403 Forbidden</h1></center> </body> </html>
 2026-12-08 04:20:10,540 INFO player_stats: 9743 athlete(s) publish no stats (ESPN 404) -- expected, not banked
 2026-12-08 04:20:10,541 ERROR player_stats: 245 athlete(s) failed: ['5442963', '5442958', '5442964', '5442959', '5442953', '5442955', '5442965', '5442967', '5442968', '5443044']
+2026-12-09 04:14:15,930 INFO player_stats 2026-2026: 26642 athletes, 26642 to fetch (0 banked and final, 26642 still accruing)
+2026-12-09 04:15:53,753 INFO player_stats: 9925 athlete(s) publish no stats (ESPN 404) -- expected, not banked
