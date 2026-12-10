@@ -6,6 +6,19 @@ set -uo pipefail
 # shellcheck source=scripts/_venv.sh
 source "$(dirname "${BASH_SOURCE[0]}")/_venv.sh"
 
+# ESPN Site API refusing both of its hosts (site.api.espn.com 403s DigitalOcean IPs since
+# 2026-12-03): sportsdataverse-py retries site.web.api.espn.com (#1476), then the request
+# through ProxyBonanza, then Decodo (SDV_PY_ESPN_PROXY, #1517). Credentials come from
+# ~/.Renviron at call time (Python never reads it); an already-exported value wins, and
+# nothing is printed. Same block as hoopR-mbb-raw's daily_mbb_scraper.sh.
+export SDV_PY_ESPN_PROXY="${SDV_PY_ESPN_PROXY:-1}"
+RENV="${HOME}/.Renviron"
+for v in PROXY_KEY PROXY_PKG DECODO_USER_NAME DECODO_PASSWORD; do
+  if [ -z "${!v:-}" ] && [ -f "$RENV" ]; then
+    export "$v=$(grep -E "^$v=" "$RENV" | head -1 | cut -d= -f2- | tr -d '"\r')"
+  fi
+done
+
 while getopts s:e:r:h: flag; do
   case "${flag}" in
     s) START_YEAR=${OPTARG};;
