@@ -135,7 +135,7 @@ from typing import Callable, Iterable
 #          on the post-retrain EPA, so every final's advBoxScore exp_qbr changes. Every rev-19 final must rebuild.
 #   rev 21: fourth-down refit (2026-12-02), sdv-py main 28449c7ab3: #1463 ships the R3 fd_model refit, so every
 #          final's go_boost / fourth_down_recommendation / go_wp / fg_wp / punt_wp change. Every rev-20 final must rebuild.
-#   rev 22: NM-0058 producer-fix reprocess (2026-12-11), sdv-py main 529d144a43 (13 commits from 9ee5e25e). For CFB:
+#   rev 22: NM-0058 producer-fix reprocess (2026-12-11), sdv-py v0.2.0 2d7d1ee0df (14 commits from 9ee5e25e). For CFB:
 #          #1618 (NM-0293: Penalty pass/completion flags, kneel-down and period-0 repairs, series and down/distance fixes),
 #          #1628 (NM-0319: runs and passes ESPN files at down 0 or at the 0/100 get a spot and down from the text, the
 #          drive's last snap or the touchback), #1624 (shared football flags typed when a column is all null) and #1625
