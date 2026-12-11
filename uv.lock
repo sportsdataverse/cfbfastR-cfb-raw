@@ -64,7 +64,7 @@ dev = [
 requires-dist = [
     { name = "curl-cffi", specifier = ">=0.16.0" },
     { name = "pandas", specifier = ">=2.0" },
-    { name = "polars", specifier = ">=1.0" },
+    { name = "polars", specifier = ">=2.0,<3" },
     { name = "pyarrow", specifier = ">=15.0" },
     { name = "requests", specifier = ">=2.28" },
     { name = "sportsdataverse", git = "https://github.com/sportsdataverse/sportsdataverse-py?branch=main" },
@@ -1032,7 +1032,7 @@ wheels = [
 [[package]]
 name = "sportsdataverse"
 version = "0.2.0"
-source = { git = "https://github.com/sportsdataverse/sportsdataverse-py?branch=main#cb6002c6a314c209feb4e3a297eea280f84f9e63" }
+source = { git = "https://github.com/sportsdataverse/sportsdataverse-py?branch=main#9ee5e25ee6be3b946d69eeae4b4aaa8fa9d8d860" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "cyclopts" },
