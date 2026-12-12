@@ -585,3 +585,4 @@ Traceback (most recent call last):
 sportsdataverse.errors.AssetFetchError: site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard answered HTTP 403: <HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access "http&#58;&#47;&#47;site&#46;api&#46;espn&#46;com&#47;apis&#47;site&#47;v2&#47;sports
 2026-12-11 04:05:26,452 INFO schedules 2026: 949 games
 2026-12-11 04:05:52,068 INFO schedules 2026: refreshed 21 placeholder games
+2026-12-12 04:05:24,193 INFO schedules 2026: 949 games
