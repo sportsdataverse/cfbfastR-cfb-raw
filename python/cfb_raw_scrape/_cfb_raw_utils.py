@@ -141,7 +141,13 @@ from typing import Callable, Iterable
 #          drive's last snap or the touchback), #1624 (shared football flags typed when a column is all null) and #1625
 #          (college fei_* league-relative, read by cfb-data's ratings stages, not the finals). The rows those PRs touch
 #          change flags, spots, downs and EP/EPA/WP/WPA; every final restamps. Every rev-21 final must rebuild.
-SCHEMA_REV = 22
+#   rev 23: NM-0058 relaunch (2026-12-12), sdv-py main a3047fcd5f (12 commits past 2d7d1ee0). For CFB: #1647 (NM-0405: the
+#          play-by-play ends on the header final: score re-booked on kickoffs, a running score rebuilt from the scoring
+#          summary, late filings after the end of regulation, score-difference columns from the repaired score), #1637 (two-point
+#          model refit on every try), #1644 (two_point_conv_result follows the scoreboard), #1646 (2026-12-12 FG and two-point
+#          refits) and #1638 (cfb_game_excitement). Scores, play order, EP/EPA/WP/WPA and the FG/two-point columns change;
+#          every final restamps. Every rev-22 final must rebuild.
+SCHEMA_REV = 23
 try:
     _SDV_VERSION = _pkg_version("sportsdataverse")
 except Exception:  # noqa: BLE001
