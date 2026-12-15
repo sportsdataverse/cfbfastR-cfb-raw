@@ -82,6 +82,21 @@ def test_a_missing_total_is_filled_and_flagged():
 
 def test_the_persisted_flag_wins():
     assert b.over_under_available({**_BET, "over_under": 51.0, "over_under_available": False}) is False
+    assert b.over_under_available({**_BET, "over_under": 51.0, "over_under_available": "false"}) is False
+    # None (a processor that did not know) falls through to the raw payloads / the total
+    assert b.over_under_available({**_BET, "over_under": 51.0, "over_under_available": None}) is True
+
+
+def test_a_stringified_total_is_read():
+    """322430041's aux stores its total as "[47.]" (8,306 banked auxes do)."""
+    assert b.over_under_available({**_BET, "over_under": "[47.]"}) is True
+    assert b.over_under_available({**_BET, "over_under": "[55.5]"}) is False
+
+
+def test_capture_betting_keeps_an_unknown_flag_unknown():
+    class _Unknown(_Proc):
+        overUnderAvailable = None
+    assert b.capture_betting({}, _Unknown())["over_under_available"] is None
 
 
 def test_capture_betting_persists_a_defaulted_total():

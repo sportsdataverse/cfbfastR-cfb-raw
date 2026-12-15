@@ -43,16 +43,20 @@ def _consensus_map() -> dict:
 
     df = pl.read_parquet(CONSENSUS_PATH)
     # overUnderAvailable: False where the consensus filled 55.5 for a missing totals market. A
-    # consensus built before the column has no way to say, so the processor resolves it from the
-    # total instead (a market 55.5 then reads False): rebuild it with build_odds_consensus.
-    has_flag = "overUnderAvailable" in df.columns
+    # consensus built before the column cannot say; it is resolved from the total as sdv-py resolves
+    # an override without the key (a market 55.5 then reads False), never left to an sdv-py that
+    # would publish it null. Rebuild the consensus with build_odds_consensus to keep those.
+    if "overUnderAvailable" not in df.columns:
+        df = df.with_columns(
+            overUnderAvailable=pl.col("gameSpreadAvailable") & (pl.col("overUnder") != 55.5)
+        )
     return {
         int(r["game_id"]): {
             "gameSpread": float(r["gameSpread"]),
             "overUnder": float(r["overUnder"]),
             "homeFavorite": bool(r["homeFavorite"]),
             "gameSpreadAvailable": bool(r["gameSpreadAvailable"]),
-            **({"overUnderAvailable": bool(r["overUnderAvailable"])} if has_flag else {}),
+            "overUnderAvailable": bool(r["overUnderAvailable"]),
         }
         for r in df.iter_rows(named=True)
     }

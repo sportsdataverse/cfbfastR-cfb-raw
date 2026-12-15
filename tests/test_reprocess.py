@@ -95,17 +95,22 @@ def test_the_committed_consensus_says_whether_each_total_is_a_market_one(monkeyp
     assert any(o["overUnderAvailable"] and o["overUnder"] == 55.5 for o in m.values())
 
 
-def test_a_consensus_built_before_the_flag_leaves_it_to_the_processor(tmp_path, monkeypatch):
+def test_a_consensus_built_before_the_flag_resolves_it_from_the_total(tmp_path, monkeypatch):
+    """An older consensus has no column: the flag is never left out (an older sdv-py publishes it null)."""
     import polars as pl
 
     monkeypatch.chdir(tmp_path)
     (tmp_path / "cfb").mkdir()
-    pl.read_parquet(Path(__file__).parents[1] / "cfb/odds_consensus.parquet").drop(
-        "overUnderAvailable"
-    ).head(3).write_parquet(tmp_path / "cfb/odds_consensus.parquet")
+    full = pl.read_parquet(Path(__file__).parents[1] / "cfb/odds_consensus.parquet")
+    sample = pl.concat([
+        full.filter(~pl.col("overUnderAvailable")).head(2),          # filled 55.5
+        full.filter(pl.col("overUnderAvailable") & (pl.col("overUnder") != 55.5)).head(2),
+    ])
+    sample.drop("overUnderAvailable").write_parquet(tmp_path / "cfb/odds_consensus.parquet")
     rp._consensus_map.cache_clear()
     try:
         m = rp._consensus_map()
     finally:
         rp._consensus_map.cache_clear()
-    assert len(m) == 3 and all("overUnderAvailable" not in o for o in m.values())
+    got = {gid: o["overUnderAvailable"] for gid, o in m.items()}
+    assert got == dict(zip(sample["game_id"].to_list(), sample["overUnderAvailable"].to_list()))

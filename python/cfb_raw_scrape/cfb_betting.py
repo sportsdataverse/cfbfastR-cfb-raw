@@ -13,8 +13,9 @@ def capture_betting(raw: dict, proc, *, odds_full=None, propbets=None) -> dict:
         "home_favorite": home_fav,
         "home_team_spread": home_team_spread,
         "game_spread_available": bool(proc.gameSpreadAvailable),
-        # True only for a market total; the processor never leaves it None (ACC-2026-0112)
-        "over_under_available": bool(getattr(proc, "overUnderAvailable", False)),
+        # True only for a market total (ACC-2026-0112). Kept None when the processor did not know
+        # (an sdv-py before the flag resolved), so over_under_available() reads the raw payloads.
+        "over_under_available": getattr(proc, "overUnderAvailable", None),
         "odds_source": getattr(proc, "odds_source", None),
         # raw payloads for forensics + re-normalization
         "pickcenter": raw.get("pickcenter") or [],
@@ -66,7 +67,8 @@ def over_under_available(betting: dict) -> bool:
     if total is None:
         return False
     flag = betting.get("over_under_available")
-    if isinstance(flag, bool):
+    flag = flag if isinstance(flag, bool) else _FLAG_TEXT.get(str(flag).strip().lower())
+    if flag is not None:
         return flag
     full = betting.get("odds_full")
     items = [
@@ -82,6 +84,9 @@ def over_under_available(betting: dict) -> bool:
 
 #: The totals the processor has filled in when no market had one.
 _DEFAULT_TOTALS = (55.5, 55.0)
+
+#: A flag persisted as text or a number (cfbfastR-cfb-data's ``_bool`` reads the same).
+_FLAG_TEXT = {"true": True, "t": True, "1": True, "false": False, "f": False, "0": False}
 
 
 def odds_override_from_betting(betting: dict):
