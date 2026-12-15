@@ -83,6 +83,7 @@ def test_a_missing_total_is_filled_and_flagged():
 def test_the_persisted_flag_wins():
     assert b.over_under_available({**_BET, "over_under": 51.0, "over_under_available": False}) is False
     assert b.over_under_available({**_BET, "over_under": 51.0, "over_under_available": "false"}) is False
+    assert b.over_under_available({**_BET, "over_under": 55.5, "over_under_available": 1}) is True
     # None (a processor that did not know) falls through to the raw payloads / the total
     assert b.over_under_available({**_BET, "over_under": 51.0, "over_under_available": None}) is True
 

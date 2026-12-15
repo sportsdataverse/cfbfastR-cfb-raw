@@ -66,8 +66,7 @@ def over_under_available(betting: dict) -> bool:
     total = _odds_scalar(betting.get("over_under"))
     if total is None:
         return False
-    flag = betting.get("over_under_available")
-    flag = flag if isinstance(flag, bool) else _FLAG_TEXT.get(str(flag).strip().lower())
+    flag = _flag(betting.get("over_under_available"))
     if flag is not None:
         return flag
     full = betting.get("odds_full")
@@ -85,8 +84,16 @@ def over_under_available(betting: dict) -> bool:
 #: The totals the processor has filled in when no market had one.
 _DEFAULT_TOTALS = (55.5, 55.0)
 
-#: A flag persisted as text or a number (cfbfastR-cfb-data's ``_bool`` reads the same).
-_FLAG_TEXT = {"true": True, "t": True, "1": True, "false": False, "f": False, "0": False}
+def _flag(v):
+    """A persisted flag: a bool, a number (non-zero), or "true"/"t"/"false"/"f"; else None.
+
+    Reads as cfbfastR-cfb-data's ``_bool`` and the R reshaper's ``.odds_flag``.
+    """
+    if v is None or isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        return v != 0
+    return {"true": True, "t": True, "false": False, "f": False}.get(str(v).strip().lower())
 
 
 def odds_override_from_betting(betting: dict):
