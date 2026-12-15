@@ -103,12 +103,17 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
-      - name: Default year inputs if empty
-        if: ${{ env.START_YEAR == '' }}
+      # Blank years resolve through the driver's own rule (--print-season:
+      # argument parse only, no scrape), which tests/test_default_season.py
+      # holds to most_recent_cfb_season(). Each end defaults on its own, so a
+      # blank end_year no longer turns into `-e -r ...`.
+      - name: Resolve the season
+        shell: bash   # -eo pipefail: a failed resolve must fail the step
         run: |
-          YR=$(uv run python -c "import sys; sys.path.insert(0,'python'); from cfb_raw_scrape._cfb_raw_utils import most_recent_cfb_season as m; print(m())")
-          echo "START_YEAR=$YR" >> $GITHUB_ENV
-          echo "END_YEAR=$YR" >> $GITHUB_ENV
+          args=()
+          if [ -n "$START_YEAR" ]; then args+=(-s "$START_YEAR"); fi
+          if [ -n "$END_YEAR" ]; then args+=(-e "$END_YEAR"); fi
+          bash scripts/daily_cfb_scraper.sh --print-season "${args[@]}" | grep -E '^(START|END)_YEAR=' | tee -a "$GITHUB_ENV"
 
       - name: Default rescrape if empty
         if: ${{ env.RESCRAPE == '' }}
