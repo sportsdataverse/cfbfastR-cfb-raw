@@ -13,6 +13,9 @@ def capture_betting(raw: dict, proc, *, odds_full=None, propbets=None) -> dict:
         "home_favorite": home_fav,
         "home_team_spread": home_team_spread,
         "game_spread_available": bool(proc.gameSpreadAvailable),
+        # True only for a market total (ACC-2026-0112). Kept None when the processor did not know
+        # (an sdv-py before the flag resolved), so over_under_available() reads the raw payloads.
+        "over_under_available": getattr(proc, "overUnderAvailable", None),
         "odds_source": getattr(proc, "odds_source", None),
         # raw payloads for forensics + re-normalization
         "pickcenter": raw.get("pickcenter") or [],
@@ -49,10 +52,55 @@ def _odds_scalar(v):
     return None
 
 
+def over_under_available(betting: dict) -> bool:
+    """True only when the persisted betting aux saw a market total (ACC-2026-0112).
+
+    ``capture_betting`` persists ``over_under_available``; an aux banked before that key is
+    read off the raw odds payloads it keeps: a non-null ``overUnder`` on a ``pickcenter`` /
+    ``odds`` provider or a core-odds item (``odds_core_items``, ``odds_full.items``).
+    Without one, a total other than a processor default (55.5; 55.0 on the pickcenter path
+    before sdv-py R828-3) still came from a market: the core odds endpoint's items were not
+    always banked. A missing total is never a market one. cfbfastR-cfb-data's
+    ``reshape_betting`` reads the same way.
+    """
+    total = _odds_scalar(betting.get("over_under"))
+    if total is None:
+        return False
+    flag = _flag(betting.get("over_under_available"))
+    if flag is not None:
+        return flag
+    full = betting.get("odds_full")
+    items = [
+        *(betting.get("pickcenter") or []),
+        *(betting.get("odds") or []),
+        *(betting.get("odds_core_items") or []),
+        *((full.get("items") or []) if isinstance(full, dict) else (full or [])),
+    ]
+    return total not in _DEFAULT_TOTALS or any(
+        isinstance(i, dict) and _odds_scalar(i.get("overUnder")) is not None for i in items
+    )
+
+
+#: The totals the processor has filled in when no market had one.
+_DEFAULT_TOTALS = (55.5, 55.0)
+
+def _flag(v):
+    """A persisted flag: a bool, a number (non-zero), or "true"/"t"/"false"/"f"; else None.
+
+    Reads as cfbfastR-cfb-data's ``_bool`` and the R reshaper's ``.odds_flag``.
+    """
+    if v is None or isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        return v != 0
+    return {"true": True, "t": True, "false": False, "f": False}.get(str(v).strip().lower())
+
+
 def odds_override_from_betting(betting: dict):
     """Reconstruct CFBPlayProcess odds_override from a persisted betting dict.
     Returns None if the betting dict is missing the resolved spread (caller then lets
-    CFBPlayProcess resolve normally)."""
+    CFBPlayProcess resolve normally). ``overUnderAvailable`` is always passed, so the
+    rebuilt plays never carry a null flag."""
     if not betting or betting.get("game_spread") is None:
         return None
     spread = _odds_scalar(betting.get("game_spread"))
@@ -66,4 +114,5 @@ def odds_override_from_betting(betting: dict):
         "overUnder": over_under,
         "homeFavorite": bool(betting.get("home_favorite")),
         "gameSpreadAvailable": bool(betting.get("game_spread_available", False)),
+        "overUnderAvailable": over_under_available(betting),
     }

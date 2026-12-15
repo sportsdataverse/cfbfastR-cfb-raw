@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import argparse
 import functools
 import json
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 from sportsdataverse.cfb import CFBPlayProcess
@@ -42,12 +43,21 @@ def _consensus_map() -> dict:
     import polars as pl
 
     df = pl.read_parquet(CONSENSUS_PATH)
+    # overUnderAvailable: False where the consensus filled 55.5 for a missing totals market. A
+    # consensus built before the column cannot say; it is resolved from the total as sdv-py resolves
+    # an override without the key (a market 55.5 then reads False), never left to an sdv-py that
+    # would publish it null. Rebuild the consensus with build_odds_consensus to keep those.
+    if "overUnderAvailable" not in df.columns:
+        df = df.with_columns(
+            overUnderAvailable=pl.col("gameSpreadAvailable") & (pl.col("overUnder") != 55.5)
+        )
     return {
         int(r["game_id"]): {
             "gameSpread": float(r["gameSpread"]),
             "overUnder": float(r["overUnder"]),
             "homeFavorite": bool(r["homeFavorite"]),
             "gameSpreadAvailable": bool(r["gameSpreadAvailable"]),
+            "overUnderAvailable": bool(r["overUnderAvailable"]),
         }
         for r in df.iter_rows(named=True)
     }

@@ -147,7 +147,11 @@ from typing import Callable, Iterable
 #          model refit on every try), #1644 (two_point_conv_result follows the scoreboard), #1646 (2026-12-12 FG and two-point
 #          refits) and #1638 (cfb_game_excitement). Scores, play order, EP/EPA/WP/WPA and the FG/two-point columns change;
 #          every final restamps. Every rev-22 final must rebuild.
-SCHEMA_REV = 23
+#   rev 24: odds availability flags (ACC-2026-0112): every odds_override now carries overUnderAvailable (the
+#          consensus's own flag, else the betting aux's), so no final's plays carry it null; the rebuilt
+#          odds_consensus.parquet adds the column with its five prior columns unchanged. Model inputs, EP/EPA/WP/WPA
+#          unchanged. Every rev-23 final (overUnderAvailable null on every play) must rebuild.
+SCHEMA_REV = 24
 try:
     _SDV_VERSION = _pkg_version("sportsdataverse")
 except Exception:  # noqa: BLE001

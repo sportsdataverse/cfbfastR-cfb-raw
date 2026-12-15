@@ -77,3 +77,40 @@ def test_pregame_raw_is_not_banked(tmp_path, monkeypatch):
     monkeypatch.setattr(rp, "CFBPlayProcess", _FakeProc)
     assert rp.reprocess_game(401, season=2026, force=True) == "pregame"
     assert not (tmp_path / "cfb/json/final/401.json").exists()
+
+
+def test_the_committed_consensus_says_whether_each_total_is_a_market_one(monkeypatch):
+    """ACC-2026-0112: every consensus override carries overUnderAvailable; False exactly on the 55.5 fill."""
+    monkeypatch.chdir(Path(__file__).parents[1])
+    rp._consensus_map.cache_clear()
+    try:
+        m = rp._consensus_map()
+    finally:
+        rp._consensus_map.cache_clear()
+    assert len(m) > 10_000
+    assert all(isinstance(o["overUnderAvailable"], bool) for o in m.values())
+    filled = [o for o in m.values() if not o["overUnderAvailable"]]
+    assert filled and all(o["overUnder"] == 55.5 for o in filled)
+    # a market total of exactly 55.5 is kept as one (the processor's own fallback would call it default)
+    assert any(o["overUnderAvailable"] and o["overUnder"] == 55.5 for o in m.values())
+
+
+def test_a_consensus_built_before_the_flag_resolves_it_from_the_total(tmp_path, monkeypatch):
+    """An older consensus has no column: the flag is never left out (an older sdv-py publishes it null)."""
+    import polars as pl
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "cfb").mkdir()
+    full = pl.read_parquet(Path(__file__).parents[1] / "cfb/odds_consensus.parquet")
+    sample = pl.concat([
+        full.filter(~pl.col("overUnderAvailable")).head(2),          # filled 55.5
+        full.filter(pl.col("overUnderAvailable") & (pl.col("overUnder") != 55.5)).head(2),
+    ])
+    sample.drop("overUnderAvailable").write_parquet(tmp_path / "cfb/odds_consensus.parquet")
+    rp._consensus_map.cache_clear()
+    try:
+        m = rp._consensus_map()
+    finally:
+        rp._consensus_map.cache_clear()
+    got = {gid: o["overUnderAvailable"] for gid, o in m.items()}
+    assert got == dict(zip(sample["game_id"].to_list(), sample["overUnderAvailable"].to_list()))
