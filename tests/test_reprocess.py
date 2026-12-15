@@ -77,3 +77,35 @@ def test_pregame_raw_is_not_banked(tmp_path, monkeypatch):
     monkeypatch.setattr(rp, "CFBPlayProcess", _FakeProc)
     assert rp.reprocess_game(401, season=2026, force=True) == "pregame"
     assert not (tmp_path / "cfb/json/final/401.json").exists()
+
+
+def test_the_committed_consensus_says_whether_each_total_is_a_market_one(monkeypatch):
+    """ACC-2026-0112: every consensus override carries overUnderAvailable; False exactly on the 55.5 fill."""
+    monkeypatch.chdir(Path(__file__).parents[1])
+    rp._consensus_map.cache_clear()
+    try:
+        m = rp._consensus_map()
+    finally:
+        rp._consensus_map.cache_clear()
+    assert len(m) > 10_000
+    assert all(isinstance(o["overUnderAvailable"], bool) for o in m.values())
+    filled = [o for o in m.values() if not o["overUnderAvailable"]]
+    assert filled and all(o["overUnder"] == 55.5 for o in filled)
+    # a market total of exactly 55.5 is kept as one (the processor's own fallback would call it default)
+    assert any(o["overUnderAvailable"] and o["overUnder"] == 55.5 for o in m.values())
+
+
+def test_a_consensus_built_before_the_flag_leaves_it_to_the_processor(tmp_path, monkeypatch):
+    import polars as pl
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "cfb").mkdir()
+    pl.read_parquet(Path(__file__).parents[1] / "cfb/odds_consensus.parquet").drop(
+        "overUnderAvailable"
+    ).head(3).write_parquet(tmp_path / "cfb/odds_consensus.parquet")
+    rp._consensus_map.cache_clear()
+    try:
+        m = rp._consensus_map()
+    finally:
+        rp._consensus_map.cache_clear()
+    assert len(m) == 3 and all("overUnderAvailable" not in o for o in m.values())

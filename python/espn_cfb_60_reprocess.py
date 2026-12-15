@@ -42,12 +42,17 @@ def _consensus_map() -> dict:
     import polars as pl
 
     df = pl.read_parquet(CONSENSUS_PATH)
+    # overUnderAvailable: False where the consensus filled 55.5 for a missing totals market. A
+    # consensus built before the column has no way to say, so the processor resolves it from the
+    # total instead (a market 55.5 then reads False): rebuild it with build_odds_consensus.
+    has_flag = "overUnderAvailable" in df.columns
     return {
         int(r["game_id"]): {
             "gameSpread": float(r["gameSpread"]),
             "overUnder": float(r["overUnder"]),
             "homeFavorite": bool(r["homeFavorite"]),
             "gameSpreadAvailable": bool(r["gameSpreadAvailable"]),
+            **({"overUnderAvailable": bool(r["overUnderAvailable"])} if has_flag else {}),
         }
         for r in df.iter_rows(named=True)
     }
