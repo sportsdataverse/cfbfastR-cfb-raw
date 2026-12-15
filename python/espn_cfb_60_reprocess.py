@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import argparse
 import functools
 import json
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 from sportsdataverse.cfb import CFBPlayProcess
