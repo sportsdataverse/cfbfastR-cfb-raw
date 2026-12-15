@@ -210,6 +210,11 @@ def test_bad_season_date_fails_loudly(tmp_path: Path, bad: str) -> None:
         ("2027",),
         ("-s", "2027", "2027"),
         ("—print-season",),
+        ("-s", "-x"),
+        ("-s", "2027", "-e", "-r", "true"),
+        ("-s", "27"),
+        ("-r", "-s", "2027"),
+        ("-r", "-h"),
     ],
 )
 def test_unknown_or_malformed_option_stops_before_any_work(

@@ -59,6 +59,12 @@ START_YEAR=${START_YEAR:-$END_YEAR}
 END_YEAR=${END_YEAR:-$START_YEAR}
 RESCRAPE=${RESCRAPE:-false}
 HOLLOW=${HOLLOW:-false}
+# getopts takes the next word as an option's value even when it is another
+# flag (-s -e 2027 sets START_YEAR=-e), so check the resolved values too.
+if ! [[ "$START_YEAR" =~ ^[0-9]{4}$ && "$END_YEAR" =~ ^[0-9]{4}$ ]] || [[ "$RESCRAPE" == -* || "$HOLLOW" == -* ]]; then
+  echo "invalid arguments: START_YEAR='$START_YEAR' END_YEAR='$END_YEAR' RESCRAPE='$RESCRAPE' HOLLOW='$HOLLOW'" >&2
+  echo "usage: bash scripts/daily_cfb_scraper.sh [--print-season] [-s YYYY -e YYYY] [-r true|false] [-h true|false]" >&2; exit 2
+fi
 if [ "$PRINT_SEASON" = true ]; then
   printf 'START_YEAR=%s\nEND_YEAR=%s\nRESCRAPE=%s\nHOLLOW=%s\n' \
     "$START_YEAR" "$END_YEAR" "$RESCRAPE" "$HOLLOW"
