@@ -97,7 +97,7 @@ if $DATA; then
       log "data $y start"
       # cron_daily_cfb.sh takes the cfb-data build lock and (around git) the sweep lock itself, refuses a dirty or
       # off-main checkout, pulls, syncs and publishes; its output is long, so it gets a file
-      ( cd "$CFB_DATA_ROOT" && bash scripts/cron_daily_cfb.sh -s "$y" -e "$y" ) \
+      ( cd "$CFB_DATA_ROOT" && bash "$CFB_DATA_ROOT/scripts/cron_daily_cfb.sh" -s "$y" -e "$y" ) \
         > "logs/cfb_data_chain_${y}_$(date -u +%Y%m%d_%H%M%S).log" 2>&1
       drc=$?
       log "data $y exit $drc"
