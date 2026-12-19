@@ -12336,20 +12336,20 @@ id,uid,date,attendance,time_valid,neutral_site,play_by_play_available,recent,sta
  {'name': 'Home', 'abbreviation': 'Home', 'type': 'homerecord', 'summary': '6-1'}
  {'name': 'Away', 'abbreviation': 'Away', 'type': 'awayrecord', 'summary': '0-5'}
  {'name': 'vs. Conf.', 'abbreviation': 'CONF', 'type': 'vsconf', 'summary': '4-5'}]",401874395,2026,3,https://a.espncdn.com/i/teamlogos/ncaa/500-dark/99.png,https://a.espncdn.com/i/teamlogos/ncaa/500-dark/66.png,True,False,[],USA,,,,,8,99,99,4,1,,,,
-401874296,s:20~l:23~e:401874296~c:401874296,2026-12-19T17:00Z,0,True,False,False,False,2026-12-19T17:00Z,ABC/ESPN,event,College Football Playoff First Round Game,national,ABC,1,STD,3853,Neyland Stadium,Knoxville,TN,False,0.0,0:00,0,1,STATUS_SCHEDULED,pre,False,Scheduled,"Sat, December 19th at 12:00 PM EST",12/19 - 12:00 PM EST,4,2633,s:20~l:23~t:2633,Tennessee,Volunteers,TENN,Tennessee Volunteers,Tennessee,ff8200,ffffff,True,3853,https://a.espncdn.com/i/teamlogos/ncaa/500/2633.png,0,"[{'value': 0.0, 'displayValue': None, 'period': None}
- {'value': 0.0, 'displayValue': None, 'period': None}
- {'value': 0.0, 'displayValue': None, 'period': None}
- {'value': 0.0, 'displayValue': None, 'period': None}]","[{'name': 'overall', 'abbreviation': 'overall', 'type': 'total', 'summary': '10-2'}
+401874296,s:20~l:23~e:401874296~c:401874296,2026-12-19T17:00Z,0,True,False,True,True,2026-12-19T17:00Z,ABC/ESPN,event,College Football Playoff First Round Game,national,ABC,1,STD,3853,Neyland Stadium,Knoxville,TN,False,665.0,11:05,4,2,STATUS_IN_PROGRESS,in,False,In Progress,11:05 - 4th Quarter,11:05 - 4th,4,2633,s:20~l:23~t:2633,Tennessee,Volunteers,TENN,Tennessee Volunteers,Tennessee,ff8200,ffffff,True,3853,https://a.espncdn.com/i/teamlogos/ncaa/500/2633.png,17,"[{'value': 0.0, 'displayValue': '0', 'period': 1.0}
+ {'value': 7.0, 'displayValue': '7', 'period': 2.0}
+ {'value': 10.0, 'displayValue': '10', 'period': 3.0}
+ {'value': 0.0, 'displayValue': '0', 'period': 4.0}]","[{'name': 'overall', 'abbreviation': 'overall', 'type': 'total', 'summary': '10-2'}
  {'name': 'Home', 'abbreviation': 'Home', 'type': 'homerecord', 'summary': '6-1'}
  {'name': 'Away', 'abbreviation': 'Away', 'type': 'awayrecord', 'summary': '4-1'}
- {'name': 'vs. Conf.', 'abbreviation': 'CONF', 'type': 'vsconf', 'summary': '7-2'}]",2294,s:20~l:23~t:2294,Iowa,Hawkeyes,IOWA,Iowa Hawkeyes,Iowa,231f20,fcd116,True,3793,https://a.espncdn.com/i/teamlogos/ncaa/500/2294.png,0,"[{'value': 0.0, 'displayValue': None, 'period': None}
- {'value': 0.0, 'displayValue': None, 'period': None}
- {'value': 0.0, 'displayValue': None, 'period': None}
- {'value': 0.0, 'displayValue': None, 'period': None}]","[{'name': 'overall', 'abbreviation': 'overall', 'type': 'total', 'summary': '10-2'}
+ {'name': 'vs. Conf.', 'abbreviation': 'CONF', 'type': 'vsconf', 'summary': '7-2'}]",2294,s:20~l:23~t:2294,Iowa,Hawkeyes,IOWA,Iowa Hawkeyes,Iowa,231f20,fcd116,True,3793,https://a.espncdn.com/i/teamlogos/ncaa/500/2294.png,19,"[{'value': 9.0, 'displayValue': '9', 'period': 1.0}
+ {'value': 7.0, 'displayValue': '7', 'period': 2.0}
+ {'value': 0.0, 'displayValue': '0', 'period': 3.0}
+ {'value': 3.0, 'displayValue': '3', 'period': 4.0}]","[{'name': 'overall', 'abbreviation': 'overall', 'type': 'total', 'summary': '10-2'}
  {'name': 'Home', 'abbreviation': 'Home', 'type': 'homerecord', 'summary': '6-1'}
  {'name': 'Away', 'abbreviation': 'Away', 'type': 'awayrecord', 'summary': '4-1'}
  {'name': 'vs. Conf.', 'abbreviation': 'CONF', 'type': 'vsconf', 'summary': '7-2'}]",401874296,2026,3,https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2633.png,https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2294.png,True,False,[],USA,,,,,8,6,11,5,1,,,,98
-401874297,s:20~l:23~e:401874297~c:401874297,2026-12-19T20:30Z,0,True,False,False,False,2026-12-19T20:30Z,TNT,event,College Football Playoff First Round Game,national,TNT,1,STD,3910,DKR-Texas Memorial Stadium,Austin,TX,False,0.0,0:00,0,1,STATUS_SCHEDULED,pre,False,Scheduled,"Sat, December 19th at 3:30 PM EST",12/19 - 3:30 PM EST,4,251,s:20~l:23~t:251,Texas,Longhorns,TEX,Texas Longhorns,Texas,af5c37,ffffff,True,3910,https://a.espncdn.com/i/teamlogos/ncaa/500/251.png,0,"[{'value': 0.0, 'displayValue': None, 'period': None}
+401874297,s:20~l:23~e:401874297~c:401874297,2026-12-19T20:30Z,0,True,False,False,True,2026-12-19T20:30Z,TNT,event,College Football Playoff First Round Game,national,TNT,1,STD,3910,DKR-Texas Memorial Stadium,Austin,TX,False,0.0,0:00,0,1,STATUS_SCHEDULED,pre,False,Scheduled,"Sat, December 19th at 3:30 PM EST",12/19 - 3:30 PM EST,4,251,s:20~l:23~t:251,Texas,Longhorns,TEX,Texas Longhorns,Texas,af5c37,ffffff,True,3910,https://a.espncdn.com/i/teamlogos/ncaa/500/251.png,0,"[{'value': 0.0, 'displayValue': None, 'period': None}
  {'value': 0.0, 'displayValue': None, 'period': None}
  {'value': 0.0, 'displayValue': None, 'period': None}
  {'value': 0.0, 'displayValue': None, 'period': None}]","[{'name': 'overall', 'abbreviation': 'overall', 'type': 'total', 'summary': '10-3'}
@@ -12362,7 +12362,7 @@ id,uid,date,attendance,time_valid,neutral_site,play_by_play_available,recent,sta
  {'name': 'Home', 'abbreviation': 'Home', 'type': 'homerecord', 'summary': '6-1'}
  {'name': 'Away', 'abbreviation': 'Away', 'type': 'awayrecord', 'summary': '5-1'}
  {'name': 'vs. Conf.', 'abbreviation': 'CONF', 'type': 'vsconf', 'summary': '6-1'}]",401874297,2026,3,https://a.espncdn.com/i/teamlogos/ncaa/500-dark/251.png,https://a.espncdn.com/i/teamlogos/ncaa/500-dark/68.png,True,False,[],USA,,,,,8,5,12,9,1,,,,98
-401874298,s:20~l:23~e:401874298~c:401874298,2026-12-20T00:30Z,0,True,False,False,False,2026-12-20T00:30Z,TNT,event,College Football Playoff First Round Game,national,TNT,1,STD,3948,Hard Rock Stadium,Miami Gardens,FL,False,0.0,0:00,0,1,STATUS_SCHEDULED,pre,False,Scheduled,"Sat, December 19th at 7:30 PM EST",12/19 - 7:30 PM EST,4,2390,s:20~l:23~t:2390,Miami,Hurricanes,MIA,Miami Hurricanes,Miami,f47423,035131,True,3948,https://a.espncdn.com/i/teamlogos/ncaa/500/2390.png,0,"[{'value': 0.0, 'displayValue': None, 'period': None}
+401874298,s:20~l:23~e:401874298~c:401874298,2026-12-20T00:30Z,0,True,False,False,True,2026-12-20T00:30Z,TNT,event,College Football Playoff First Round Game,national,TNT,1,STD,3948,Hard Rock Stadium,Miami Gardens,FL,False,0.0,0:00,0,1,STATUS_SCHEDULED,pre,False,Scheduled,"Sat, December 19th at 7:30 PM EST",12/19 - 7:30 PM EST,4,2390,s:20~l:23~t:2390,Miami,Hurricanes,MIA,Miami Hurricanes,Miami,f47423,035131,True,3948,https://a.espncdn.com/i/teamlogos/ncaa/500/2390.png,0,"[{'value': 0.0, 'displayValue': None, 'period': None}
  {'value': 0.0, 'displayValue': None, 'period': None}
  {'value': 0.0, 'displayValue': None, 'period': None}
  {'value': 0.0, 'displayValue': None, 'period': None}]","[{'name': 'overall', 'abbreviation': 'overall', 'type': 'total', 'summary': '11-2'}
@@ -12375,7 +12375,7 @@ id,uid,date,attendance,time_valid,neutral_site,play_by_play_available,recent,sta
  {'name': 'Home', 'abbreviation': 'Home', 'type': 'homerecord', 'summary': '7-0'}
  {'name': 'Away', 'abbreviation': 'Away', 'type': 'awayrecord', 'summary': '4-1'}
  {'name': 'vs. Conf.', 'abbreviation': 'CONF', 'type': 'vsconf', 'summary': '8-1'}]",401874298,2026,3,https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2390.png,https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2641.png,True,False,[],USA,,,,,1,7,10,4,1,,,,98
-401874295,s:20~l:23~e:401874295~c:401874295,2026-12-19T01:00Z,65462,True,False,True,True,2026-12-19T01:00Z,ESPN,event,College Football Playoff First Round Game,national,ESPN,1,STD,3801,LaVell Edwards Stadium,Provo,UT,False,0.0,0:00,4,3,STATUS_FINAL,post,True,Final,Final,Final,4,252,s:20~l:23~t:252,BYU,Cougars,BYU,BYU Cougars,BYU,0047ba,002e5d,True,3801,https://a.espncdn.com/i/teamlogos/ncaa/500/252.png,31,"[{'value': 14.0, 'displayValue': '14', 'period': 1.0}
+401874295,s:20~l:23~e:401874295~c:401874295,2026-12-19T01:00Z,65462,True,False,True,False,2026-12-19T01:00Z,ESPN,event,College Football Playoff First Round Game,national,ESPN,1,STD,3801,LaVell Edwards Stadium,Provo,UT,False,0.0,0:00,4,3,STATUS_FINAL,post,True,Final,Final,Final,4,252,s:20~l:23~t:252,BYU,Cougars,BYU,BYU Cougars,BYU,0047ba,002e5d,True,3801,https://a.espncdn.com/i/teamlogos/ncaa/500/252.png,31,"[{'value': 14.0, 'displayValue': '14', 'period': 1.0}
  {'value': 14.0, 'displayValue': '14', 'period': 2.0}
  {'value': 0.0, 'displayValue': '0', 'period': 3.0}
  {'value': 3.0, 'displayValue': '3', 'period': 4.0}]","[{'name': 'overall', 'abbreviation': 'Game', 'type': 'total', 'summary': '11-2'}
