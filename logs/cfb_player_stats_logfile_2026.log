@@ -39395,3 +39395,5 @@
 2026-12-18 04:10:23,912 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5147147/stats answered HTTP 504: {"code":3001,"detail":"timeout error: timeout occurred waiting for core endpoint"}
 2026-12-18 04:11:54,468 INFO player_stats: 9978 athlete(s) publish no stats (ESPN 404) -- expected, not banked
 2026-12-18 04:11:54,468 ERROR player_stats: 1 athlete(s) failed: ['5147147']
+2026-12-19 04:09:23,011 INFO player_stats 2026-2026: 26868 athletes, 26868 to fetch (0 banked and final, 26868 still accruing)
+2026-12-19 04:11:33,118 INFO player_stats: 9978 athlete(s) publish no stats (ESPN 404) -- expected, not banked
