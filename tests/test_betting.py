@@ -124,6 +124,12 @@ def test_captured_core_quote_keeps_the_selected_market():
     captured = b.capture_betting({}, proc)
     assert (captured["odds_provider"], captured["odds_line_type"]) == ("ESPN BET", "close")
     assert captured["game_spread"] == -48.5
-    # Older processors lack both fields.
-    legacy = b.capture_betting({}, _Proc())
+    # A later fetch must not label a pickcenter quote with the core book.
+    proc.odds_source = "summary_pickcenter"
+    fallback = b.capture_betting({}, proc)
+    assert fallback["odds_provider"] is fallback["odds_line_type"] is None
+    # Older processors lack both fields, even on the core path.
+    old = _Proc()
+    old.odds_source = "core_odds_api"
+    legacy = b.capture_betting({}, old)
     assert legacy["odds_provider"] is legacy["odds_line_type"] is None
