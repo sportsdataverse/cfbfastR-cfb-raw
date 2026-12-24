@@ -110,3 +110,26 @@ def test_capture_betting_persists_a_defaulted_total():
 def test_odds_override_from_betting_none_when_incomplete():
     assert b.odds_override_from_betting({}) is None
     assert b.odds_override_from_betting({"over_under": 50}) is None  # no game_spread
+
+def test_captured_core_quote_keeps_the_selected_market():
+    # Processor scalars replayed from cfbfastR-cfb-data final_401628455.json,
+    # betting.odds_full, using sportsdataverse-py beda69f59ba.
+    from types import SimpleNamespace
+
+    proc = SimpleNamespace(
+        gameSpread=-48.5, homeFavorite=True, overUnder=55.5, gameSpreadAvailable=True,
+        overUnderAvailable=True, odds_source="core_odds_api",
+        odds_provider="ESPN BET", odds_line_type="close",
+    )
+    captured = b.capture_betting({}, proc)
+    assert (captured["odds_provider"], captured["odds_line_type"]) == ("ESPN BET", "close")
+    assert captured["game_spread"] == -48.5
+    # A later fetch must not label a pickcenter quote with the core book.
+    proc.odds_source = "summary_pickcenter"
+    fallback = b.capture_betting({}, proc)
+    assert fallback["odds_provider"] is fallback["odds_line_type"] is None
+    # Older processors lack both fields, even on the core path.
+    old = _Proc()
+    old.odds_source = "core_odds_api"
+    legacy = b.capture_betting({}, old)
+    assert legacy["odds_provider"] is legacy["odds_line_type"] is None
