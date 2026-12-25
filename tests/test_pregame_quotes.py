@@ -48,10 +48,13 @@ def test_write_race_never_replaces_an_existing_receipt(
         quotes, "_now", lambda: datetime.fromisoformat(receipt["observed_at"])
     )
     target = tmp_path / f"{GAME}.json"
-    first = json.dumps(receipt, indent=2).encode()
+    first = None
 
     def competing_write(game):
-        target.write_bytes(first)
+        nonlocal first
+        # Keep the same evidence in a different key order so overwrites are visible.
+        quotes.write_json_atomic(dict(reversed(receipt.items())), target)
+        first = target.read_bytes()
         return receipt["response"]
 
     monkeypatch.setattr(quotes, "_fetch", competing_write)
@@ -103,3 +106,19 @@ def test_incomplete_or_unrelated_response_is_rejected(capture_pair):
         quotes._check_response(GAME, dict(response, pageCount=2))
     with pytest.raises(ValueError, match="Unexpected Core game"):
         quotes._check_response(401628455, response)
+
+
+def test_elapsed_deadline_catches_partial_clock_rollback(
+    capture_pair, tmp_path, monkeypatch
+):
+    row, receipt = capture_pair["schedule"], capture_pair["receipt"]
+    received = datetime.fromisoformat(receipt["observed_at"])
+    kickoff = datetime.fromisoformat(receipt["kickoff"])
+    # The wall clock still reads pregame, but the elapsed time reaches kickoff.
+    elapsed = iter([0, round((kickoff - received).total_seconds() * 1_000_000) * 1_000])
+    monkeypatch.setattr(quotes, "monotonic_ns", lambda: next(elapsed))
+    monkeypatch.setattr(quotes, "_now", lambda: received)
+    monkeypatch.setattr(quotes, "_fetch", lambda game: receipt["response"])
+    with pytest.raises(ValueError, match="reached kickoff"):
+        quotes.capture(GAME, [row], tmp_path)
+    assert not list(tmp_path.iterdir())

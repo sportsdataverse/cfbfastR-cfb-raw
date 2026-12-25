@@ -10,9 +10,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic_ns
 from urllib.parse import urlsplit
 
 from ._cfb_raw_utils import write_json_atomic
@@ -99,12 +100,16 @@ def capture(game: int, rows: list[dict], directory: Path) -> Path:
     target = directory / f"{game}.json"
     if target.exists():
         raise FileExistsError(target)
+    clock_start = monotonic_ns()
     started = _now()
     if started >= kickoff:
         raise ValueError(f"Already at or past kickoff for {game}")
+    # A partial wall-clock rollback can still leave received after started.
+    remaining_us = (kickoff - started) // timedelta(microseconds=1)
+    deadline = clock_start + remaining_us * 1_000
     response = _fetch(game)
     received = _now()
-    if not started <= received < kickoff:
+    if not started <= received < kickoff or monotonic_ns() >= deadline:
         raise ValueError(
             f"Clock moved backwards or response reached kickoff for {game}"
         )
