@@ -37,7 +37,7 @@ flowchart LR
   D -->|release upload| O[sportsdataverse-data releases]
 ```
 
-`raw/` is what ESPN sent. `final/` is the same game after `sportsdataverse-py` has parsed the plays and added
+`raw/` is a chosen set of fields from ESPN's game summary, saved unchanged. `final/` is the same game after `sportsdataverse-py` has parsed the plays and added
 expected points (EPA), win probability (WPA) and QBR, with the extra files merged in. When the parser or a model changes, `final/` is
 rebuilt from `raw/` with no requests.
 
@@ -47,7 +47,7 @@ Files kept per game, named by ESPN game id, with no season folders:
 
 | Dataset | What it holds | Path | Seasons |
 |---|---|---|---|
-| Raw summary | ESPN's game summary | `cfb/json/raw/{game_id}.json` | 2001 to 2026 |
+| Raw summary | The fields kept from ESPN's game summary | `cfb/json/raw/{game_id}.json` | 2001 to 2026 |
 | Final game | Enriched plays, advanced box score, participants, rosters, betting and power index | `cfb/json/final/{game_id}.json` | 2001 to 2026 |
 | Game rosters | Who was on each team's roster for the game | `cfb/game_rosters/json/{game_id}.json` | 2001 to 2026 |
 | Play participants | The players ESPN links to each play | `cfb/play_participants/json/{game_id}.json` | 2001 to 2026 |
@@ -64,6 +64,7 @@ Files kept per season, team or player:
 |---|---|---|
 | Schedules | `cfb/schedules/parquet/cfb_schedule_{season}.parquet`, and `csv/` | 2001 to 2026 |
 | Schedule master | `cfb/cfb_schedule_master.parquet` | All, in one file |
+| Position list | `cfb/reference/positions.json` | One file |
 | Teams and conferences | `cfb/teams/json/{season}.json` | 2001 to 2026 |
 | Team rosters | `cfb/team_rosters/json/{season}/{team_id}.json` | 2026 on |
 | Team season statistics | `cfb/team_stats/json/{season}/{season_type}/` | 2004 to 2026 |
@@ -121,7 +122,7 @@ bash scripts/reprocess_cfb.sh -s 2015 -e 2015 -p false   # one season, local onl
 bash scripts/reprocess_cfb.sh -s 2004 -e 2025            # commits and pushes each season
 ```
 
-Neither makes a request to ESPN. A game is skipped when its `processing_version` is already current; `-f` rebuilds it
+Neither makes a request to ESPN, but both run `git pull` first. A game is skipped when its `processing_version` is already current; `-f` rebuilds it
 anyway.
 
 ## **Repository layout**
@@ -205,6 +206,8 @@ cfbfastR-cfb-raw/
 
 ## **Reports & explainers**
 
+- [docs/ESPN_ROSTERS.md](docs/ESPN_ROSTERS.md): where ESPN's rosters come from, their columns and their traps.
+
 <!-- BEGIN GENERATED: reports -->
 
 | Report | What it is | Last updated |
@@ -276,12 +279,16 @@ Every numbered stage in `python/`:
 ```sh
 uv sync --dev
 uv run pytest -q                 # offline; CFB_LIVE_TESTS=1 adds the ESPN ones
-bash -n scripts/*.sh
+(for f in scripts/*.sh; do bash -n "$f" || exit 1; done)
 ```
 
 - **After a `sportsdataverse` or `SCHEMA_REV` bump**, every final file is out of date. `scripts/reprocess_chain.sh`
   rebuilds them season by season, and `--data` then rebuilds **and publishes** `cfbfastR-cfb-data`. Read the
-  checklist at the top of the script first.
+  checklist at the top of the script first. It covers the current season back to 2004; name older ones yourself, as in
+  `SEASONS="2003 2002 2001" bash scripts/reprocess_chain.sh`.
+- **Games missing from the schedule master** are skipped by that rebuild. `uv run python python/espn_cfb_61_reprocess_stale.py --dry-run`
+  counts out-of-date final files by season, whether or not the game is in the schedule master; without `--dry-run` it
+  rebuilds them and leaves the commit to you. Run it before `--data`.
 - `SCHEMA_REV` is in `python/cfb_raw_scrape/_cfb_raw_utils.py`.
 - **Pushing a large rebuild:** GitHub refuses a single commit of about 20,000 files. `scripts/chunked_push.sh` splits it.
   Don't run two git jobs here at once.
