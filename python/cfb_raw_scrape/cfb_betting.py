@@ -3,6 +3,7 @@ from __future__ import annotations
 
 
 def capture_betting(raw: dict, proc, *, odds_full=None, propbets=None) -> dict:
+    source = getattr(proc, "odds_source", None)
     spread = proc.gameSpread
     home_fav = bool(proc.homeFavorite)
     home_team_spread = -abs(spread) if home_fav else abs(spread)
@@ -16,7 +17,11 @@ def capture_betting(raw: dict, proc, *, odds_full=None, propbets=None) -> dict:
         # True only for a market total (ACC-2026-0112). Kept None when the processor did not know
         # (an sdv-py before the flag resolved), so over_under_available() reads the raw payloads.
         "over_under_available": getattr(proc, "overUnderAvailable", None),
-        "odds_source": getattr(proc, "odds_source", None),
+        "odds_source": source,
+        # Only core quotes resolve to a single named book and period. Do not
+        # infer provenance from odds_full (a separate, later HTTP request).
+        "odds_provider": getattr(proc, "odds_provider", None) if source == "core_odds_api" else None,
+        "odds_line_type": getattr(proc, "odds_line_type", None) if source == "core_odds_api" else None,
         # raw payloads for forensics + re-normalization
         "pickcenter": raw.get("pickcenter") or [],
         "odds": raw.get("odds") or [],
