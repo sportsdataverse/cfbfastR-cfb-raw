@@ -39436,3 +39436,18 @@
 2026-12-26 04:11:55,386 INFO player_stats: 9951 athlete(s) publish no stats (ESPN 404) -- expected, not banked
 2026-12-26 16:06:15,783 INFO player_stats 2026-2026: 26869 athletes, 26869 to fetch (0 banked and final, 26869 still accruing)
 2026-12-26 16:09:24,618 INFO player_stats: 9951 athlete(s) publish no stats (ESPN 404) -- expected, not banked
+2026-12-26 20:23:51,155 INFO player_stats 2026-2026: 26869 athletes, 26869 to fetch (0 banked and final, 26869 still accruing)
+2026-12-26 20:29:21,500 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5257985/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:22,097 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5258368/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:24,254 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5265158/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:25,411 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5265482/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:25,611 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5265296/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:26,486 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5265520/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:29,076 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5272346/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:29,653 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5272629/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:32,082 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5279906/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:32,364 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5279623/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:32,407 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5279126/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:29:33,542 ERROR site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/5280612/stats answered HTTP 502: {"code":2502,"detail":"http error: bad gateway"}
+2026-12-26 20:31:12,006 INFO player_stats: 9939 athlete(s) publish no stats (ESPN 404) -- expected, not banked
+2026-12-26 20:31:12,008 ERROR player_stats: 12 athlete(s) failed: ['5257985', '5258368', '5265158', '5265482', '5265296', '5265520', '5272346', '5272629', '5279906', '5279623']
