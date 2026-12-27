@@ -39453,3 +39453,5 @@
 2026-12-26 20:31:12,008 ERROR player_stats: 12 athlete(s) failed: ['5257985', '5258368', '5265158', '5265482', '5265296', '5265520', '5272346', '5272629', '5279906', '5279623']
 2026-12-27 04:10:01,701 INFO player_stats 2026-2026: 26869 athletes, 26869 to fetch (0 banked and final, 26869 still accruing)
 2026-12-27 04:13:33,417 INFO player_stats: 9951 athlete(s) publish no stats (ESPN 404) -- expected, not banked
+2026-12-27 06:34:26,822 INFO player_stats 2026-2026: 26869 athletes, 26869 to fetch (0 banked and final, 26869 still accruing)
+2026-12-27 06:38:16,467 INFO player_stats: 9943 athlete(s) publish no stats (ESPN 404) -- expected, not banked
