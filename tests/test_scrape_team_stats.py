@@ -248,8 +248,7 @@ def test_a_page_that_never_answers_stays_a_failure(
     monkeypatch.chdir(tmp_path)
     _teams(tmp_path, 2024, ["333"])
     kept = tmp_path / ts.out_path(2024, 2, "333")
-    kept.parent.mkdir(parents=True)
-    kept.write_text(json.dumps(payload), encoding="utf-8")
+    ts.write_json_atomic(payload, kept)
     monkeypatch.setattr(ts, "download", lambda url: _Resp(403, "<html>refused</html>"))
     assert ts.main(["-s", "2024", "-e", "2024", "-r", "true"]) == 1
     assert pauses == [ts.RETRY_WAIT_S] * ts.RETRY_ROUNDS
