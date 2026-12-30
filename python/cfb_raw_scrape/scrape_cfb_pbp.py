@@ -167,8 +167,10 @@ def download_game(game_id: int, season: int, rescrape: bool, logger=None):
             play_participants=participants,
             game_rosters=rosters,
             betting=betting,
-            power_index=power_index,
-            team_box_extra=team_extra,
+            # stamped, as the reprocess embeds them from the standalone files, so a final has
+            # the same keys whichever of the two wrote it
+            power_index=stamp(power_index, game_id=game_id, season=season, week=week),
+            team_box_extra=stamp(team_extra, game_id=game_id, season=season, week=week),
             injuries=injuries,
             game_notes=game_notes,
             homeTeamId=home_id,

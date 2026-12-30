@@ -47,7 +47,10 @@ def test_download_game_writes_all_artifacts(tmp_path, monkeypatch):
     assert final["processing_version"]
     assert final["injuries"] == [{"x": 1}]
     assert final["betting"]["game_spread"] == -7.5
-    assert final["power_index"] == {"fpi": 1}
+    # what the reprocess embeds: the standalone file as it is, stamp included
+    for ds in ("power_index", "team_box_extra"):
+        assert final[ds] == json.loads((base / ds / "json" / "401.json").read_text())
+    assert final["power_index"] == {"fpi": 1, "game_id": 401, "season": 2024, "week": final["week"]}
     assert final["betting"]["propbets"] == []
     for ds in ("game_rosters", "play_participants", "betting", "power_index", "team_box_extra"):
         assert (base / ds / "json" / "401.json").exists(), ds
@@ -67,7 +70,7 @@ def test_old_season_skips_modern_extras(tmp_path, monkeypatch):
     sj.download_game(401, season=2010, rescrape=True)  # < EXTRAS_MIN_SEASON
     import json as _json
     final = _json.loads((Path("cfb/json/final/401.json")).read_text())
-    assert final["power_index"] == {}
+    assert final["power_index"] == {"game_id": final["id"], "season": final["season"], "week": final["week"]}
     assert final["betting"]["odds_full"] == []
 
 
