@@ -133,13 +133,6 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     "$PY" python/espn_cfb_03_team_rosters_scrape.py -s "$i" -e "$i" -r "$RESCRAPE" || echo "!! team_rosters scrape failed for $i (non-fatal)"
     # 04 pbp -- the expensive stage, and the one the others feed.
     "$PY" python/espn_cfb_04_pbp_scrape.py -s "$i" -e "$i" -r "$RESCRAPE" --hollow "$HOLLOW"
-    # 05 player_stats -- MUST follow 04: it reads cfb/game_rosters for its
-    # athlete-id list. Athlete-keyed (ESPN ignores the season param and returns
-    # the whole career), and a career GROWS, so every athlete in a live season
-    # re-fetches: ~27k requests in-season, ~0 out of season. That is the
-    # expensive part of this loop after pbp -- move it to a weekly cadence if
-    # the daily window gets tight.
-    "$PY" python/espn_cfb_05_player_stats_scrape.py -s "$i" -e "$i" -r "$RESCRAPE"       || echo "!! player_stats scrape failed for $i (non-fatal)"
     # 06 team_stats -- Core v2, season AND type in the path. Reads 01 teams for
     # its id list. ~264 teams x 2 types, cheap.
     "$PY" python/espn_cfb_06_team_stats_scrape.py -s "$i" -e "$i" -r "$RESCRAPE"       || echo "!! team_stats scrape failed for $i (non-fatal)"
@@ -149,6 +142,17 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
       || echo "!! qbr scrape failed for $i (non-fatal)"
     "$PY" python/espn_cfb_09_power_index_scrape.py -s "$i" -e "$i" -r "$RESCRAPE" \
       || echo "!! power_index scrape failed for $i (non-fatal)"
+    # 05 player_stats -- MUST follow 04: it reads cfb/game_rosters for its
+    # athlete-id list. Athlete-keyed (ESPN ignores the season param and returns
+    # the whole career), and a career GROWS, so every athlete in a live season
+    # re-fetches: ~27k requests in-season, ~0 out of season. That is the
+    # expensive part of this loop after pbp -- move it to a weekly cadence if
+    # the daily window gets tight.
+    # LAST, after 09: those ~27k requests take 2 to 4 minutes, and ESPN then refuses
+    # this server on the same host for a few more. Run before 06, it cost team_stats 69 to
+    # 237 of its 556 pages in 13 of 14 runs (2026-12-20 to 2026-12-30); 08 qbr uses that
+    # host too. No stage above reads its files.
+    "$PY" python/espn_cfb_05_player_stats_scrape.py -s "$i" -e "$i" -r "$RESCRAPE"       || echo "!! player_stats scrape failed for $i (non-fatal)"
     sdv_commit_push "CFB Raw Update (Start: $i End: $i)" cfb || PUSH_RC=1
   } 2>&1 | tee "$TMPLOG"
   cp "$TMPLOG" "logs/cfb_raw_logfile_${i}.log"

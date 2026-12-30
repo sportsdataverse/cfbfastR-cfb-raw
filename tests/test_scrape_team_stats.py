@@ -6,6 +6,7 @@
 """
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -18,6 +19,14 @@ FIXTURE = Path(__file__).parent / "fixtures" / "cfb_team_stats_333_2024_trimmed.
 @pytest.fixture
 def payload():
     return json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(autouse=True)
+def pauses(monkeypatch):
+    """The pauses before each retry round, recorded instead of slept."""
+    slept = []
+    monkeypatch.setattr(ts.time, "sleep", slept.append)
+    return slept
 
 
 class _Log:
@@ -201,3 +210,61 @@ def test_a_REAL_error_still_reports_red(tmp_path, monkeypatch):
         ts, "_fetch", lambda s, t, tid: (_ for _ in ()).throw(RuntimeError("boom"))
     )
     assert ts.main(["-s", "2004", "-e", "2004"]) == 1
+
+
+class _Resp:
+    def __init__(self, status_code, body=""):
+        self.status_code, self._body = status_code, body
+
+    def json(self):
+        return json.loads(self._body)
+
+
+def test_pages_refused_at_the_start_are_asked_for_again(
+    tmp_path, monkeypatch, pauses, payload
+):
+    """The December 2026 pattern: ESPN refuses the first requests, then answers again."""
+    monkeypatch.chdir(tmp_path)
+    _teams(tmp_path, 2024, ["333", "99"])
+    asked = []
+
+    def _download(url):
+        asked.append(url)
+        if len(asked) <= 3:
+            return _Resp(403, "<html>refused</html>")
+        return _Resp(200, json.dumps(payload))
+
+    monkeypatch.setattr(ts, "download", _download)
+    assert ts.main(["-s", "2024", "-e", "2024", "-w", "1"]) == 0
+    assert len(asked) == 4 + 3 and pauses == [ts.RETRY_WAIT_S]
+    for t in ts.SEASON_TYPES:
+        for tid in ("333", "99"):
+            assert (tmp_path / ts.out_path(2024, t, tid)).is_file()
+
+
+def test_a_page_that_never_answers_stays_a_failure(
+    tmp_path, monkeypatch, pauses, payload
+):
+    monkeypatch.chdir(tmp_path)
+    _teams(tmp_path, 2024, ["333"])
+    kept = tmp_path / ts.out_path(2024, 2, "333")
+    ts.write_json_atomic(payload, kept)
+    monkeypatch.setattr(ts, "download", lambda url: _Resp(403, "<html>refused</html>"))
+    assert ts.main(["-s", "2024", "-e", "2024", "-r", "true"]) == 1
+    assert pauses == [ts.RETRY_WAIT_S] * ts.RETRY_ROUNDS
+    assert json.loads(kept.read_text(encoding="utf-8")) == payload  # the last good copy stays
+
+
+def test_a_refused_page_names_its_status(monkeypatch):
+    monkeypatch.setattr(ts, "download", lambda url: _Resp(403, "<html>refused</html>"))
+    with pytest.raises(RuntimeError, match=r"team_stats 2024/2 team 333: HTTP 403"):
+        ts._fetch(2024, 2, 333)
+
+
+def test_player_stats_is_the_last_stage_of_the_daily_loop():
+    """ESPN refuses the server for minutes after its ~27,000 requests, so no stage may follow it."""
+    script = Path(__file__).parents[1] / "scripts" / "daily_cfb_scraper.sh"
+    stages = re.findall(
+        r'^ +"\$PY" python/espn_cfb_(\d\d)_', script.read_text(encoding="utf-8"), re.M
+    )
+    assert stages == ["01", "02", "03", "04", "06", "07", "08", "09", "05"]

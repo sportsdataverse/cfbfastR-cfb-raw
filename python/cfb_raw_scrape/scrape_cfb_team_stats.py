@@ -54,6 +54,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 from datetime import date
 from pathlib import Path
 
@@ -100,6 +101,13 @@ MIN_STATS = 1
 #: Env-only so a long backfill can be re-paced without a code change.
 DEFAULT_WORKERS = int(os.environ.get("CFB_TEAM_STATS_WORKERS", "6"))
 
+#: ESPN refuses this server on Core v2 for a few minutes after a large burst of requests. Until
+#: 2026-12-30 stage 05 (about 27,000 of them) ran right before this one, and 69 to 237 of its 556
+#: pages failed in 13 of 14 runs, always the first ones asked for. Stage 05 runs last now; what
+#: still fails is asked for again after a pause, once the block has had time to lift.
+RETRY_ROUNDS = 3
+RETRY_WAIT_S = 45
+
 
 def out_path(season: int, seasontype: int, team_id: int | str) -> str:
     return f"cfb/{DATASET}/json/{season}/{seasontype}/{team_id}.json"
@@ -132,7 +140,15 @@ def _fetch(season: int, seasontype: int, team_id: int | str) -> dict:
     resp = download(
         url=STATS_URL.format(season=season, seasontype=seasontype, team_id=team_id)
     )
-    return resp.json() if resp is not None else {}
+    if resp is None:
+        return {}
+    # `download` returns the last answer when its retries on a 403 / 429 / 5xx run out, so name
+    # the status instead of failing on its body ("Expecting value: line 1 column 1").
+    if resp.status_code != 200:
+        raise RuntimeError(
+            f"{DATASET} {season}/{seasontype} team {team_id}: HTTP {resp.status_code}"
+        )
+    return resp.json()
 
 
 def summarize(payload: dict) -> dict:
@@ -238,8 +254,7 @@ def main(argv: list[str] | None = None) -> int:
             len(jobs),
             len(ids) * len(types) - len(jobs),
         )
-        failures: list[str] = []
-
+        failures: list[tuple[int, str]] = []
         absent: list[str] = []
 
         def _one(job, _s=season, _log=logger, _f=failures, _a=absent):
@@ -258,11 +273,31 @@ def main(argv: list[str] | None = None) -> int:
                 _a.append(f"{seasontype}/{tid}")
             except Exception as exc:  # noqa: BLE001 -- one team must not stop the sweep
                 _log.error("%s", exc)
-                _f.append(f"{seasontype}/{tid}")
+                _f.append(job)
 
         run_pool(
             _one, jobs, kind="thread", workers=args.workers, desc=f"{DATASET} {season}"
         )
+        for _ in range(RETRY_ROUNDS):
+            if not failures:
+                break
+            again = list(failures)
+            failures.clear()
+            logger.info(
+                "%s %s: %d failed, asking again in %d s",
+                DATASET,
+                season,
+                len(again),
+                RETRY_WAIT_S,
+            )
+            time.sleep(RETRY_WAIT_S)
+            run_pool(
+                _one,
+                again,
+                kind="thread",
+                workers=args.workers,
+                desc=f"{DATASET} {season} retry",
+            )
         if absent:
             logger.info(
                 "%s %s: %d (type/team) publish no stats -- expected, not a failure: %s",
@@ -273,7 +308,11 @@ def main(argv: list[str] | None = None) -> int:
             )
         if failures:
             logger.error(
-                "%s %s: %d failed: %s", DATASET, season, len(failures), failures[:10]
+                "%s %s: %d failed: %s",
+                DATASET,
+                season,
+                len(failures),
+                [f"{t}/{tid}" for t, tid in failures[:10]],
             )
             rc = 1
     return rc
