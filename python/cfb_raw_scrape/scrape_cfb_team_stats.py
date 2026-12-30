@@ -101,10 +101,10 @@ MIN_STATS = 1
 #: Env-only so a long backfill can be re-paced without a code change.
 DEFAULT_WORKERS = int(os.environ.get("CFB_TEAM_STATS_WORKERS", "6"))
 
-#: Stage 05 sends about 27,000 requests in 2 to 4 minutes right before this one, and ESPN then
-#: refuses the server for a few minutes: 69 to 237 of 556 pages failed in 13 of 14 runs from
-#: 2026-12-20 to 2026-12-30, always the first ones asked for. So what failed is asked for again,
-#: after a pause, once the block has had time to lift.
+#: ESPN refuses this server on Core v2 for a few minutes after a large burst of requests. Until
+#: 2026-12-30 stage 05 (about 27,000 of them) ran right before this one, and 69 to 237 of its 556
+#: pages failed in 13 of 14 runs, always the first ones asked for. Stage 05 runs last now; what
+#: still fails is asked for again after a pause, once the block has had time to lift.
 RETRY_ROUNDS = 3
 RETRY_WAIT_S = 45
 

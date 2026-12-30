@@ -6,6 +6,7 @@
 """
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -259,3 +260,12 @@ def test_a_refused_page_names_its_status(monkeypatch):
     monkeypatch.setattr(ts, "download", lambda url: _Resp(403, "<html>refused</html>"))
     with pytest.raises(RuntimeError, match=r"team_stats 2024/2 team 333: HTTP 403"):
         ts._fetch(2024, 2, 333)
+
+
+def test_player_stats_is_the_last_stage_of_the_daily_loop():
+    """ESPN refuses the server for minutes after its ~27,000 requests, so no stage may follow it."""
+    script = Path(__file__).parents[1] / "scripts" / "daily_cfb_scraper.sh"
+    stages = re.findall(
+        r'^ +"\$PY" python/espn_cfb_(\d\d)_', script.read_text(encoding="utf-8"), re.M
+    )
+    assert stages == ["01", "02", "03", "04", "06", "07", "08", "09", "05"]
