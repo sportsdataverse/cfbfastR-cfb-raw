@@ -39461,3 +39461,5 @@
 2026-12-30 04:11:58,436 INFO player_stats: 9940 athlete(s) publish no stats (ESPN 404) -- expected, not banked
 2026-12-31 04:09:59,735 INFO player_stats 2026-2026: 26869 athletes, 26869 to fetch (0 banked and final, 26869 still accruing)
 2026-12-31 04:12:21,198 INFO player_stats: 9933 athlete(s) publish no stats (ESPN 404) -- expected, not banked
+2027-01-01 04:10:06,733 INFO player_stats 2026-2026: 26869 athletes, 26869 to fetch (0 banked and final, 26869 still accruing)
+2027-01-01 04:12:12,768 INFO player_stats: 9928 athlete(s) publish no stats (ESPN 404) -- expected, not banked
